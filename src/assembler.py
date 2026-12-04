@@ -9,6 +9,8 @@ from src.isa import (
     OPS_WITH_OPERAND,
     Instruction,
     UvmError,
+    encode,
+    format_bytes,
     max_operand,
 )
 
@@ -77,12 +79,25 @@ def parse_program(text):
     return program
 
 
+def assemble(program):
+    """Перевести программу из промежуточного представления в
+    последовательность байтов машинного кода."""
+    return b"".join(encode(instr) for instr in program)
+
+
 def print_ir(program):
     """Вывести внутреннее представление программы (режим
     тестирования)."""
     print("Внутреннее представление программы:")
     for index, instr in enumerate(program):
         print(f"  {index}: {instr.op} — {instr.fields()}")
+
+
+def print_machine_code(program):
+    """Вывести байты каждой команды (режим тестирования)."""
+    print("Машинный код:")
+    for index, instr in enumerate(program):
+        print(f"  {index}: {format_bytes(encode(instr))}")
 
 
 def build_arg_parser():
@@ -106,8 +121,17 @@ def main(argv=None):
     except (OSError, UvmError) as exc:
         print(f"Ошибка: {exc}", file=sys.stderr)
         return EXIT_ERROR
+    binary = assemble(program)
+    try:
+        with open(args.output, "wb") as f:
+            f.write(binary)
+    except OSError as exc:
+        print(f"Ошибка: {exc}", file=sys.stderr)
+        return EXIT_ERROR
+    print(f"Размер двоичного файла: {len(binary)} байт")
     if args.test:
         print_ir(program)
+        print_machine_code(program)
     return EXIT_OK
 
 

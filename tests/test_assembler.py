@@ -1,5 +1,7 @@
 """Тесты разбора языка ассемблера и режима тестирования."""
 import io
+import os
+import tempfile
 import unittest
 from contextlib import redirect_stdout
 
@@ -58,9 +60,11 @@ class TestTestMode(unittest.TestCase):
 
     def test_ir_output(self):
         out = io.StringIO()
-        with redirect_stdout(out):
-            code = main(["examples/spec_tests.csv", "out.bin",
-                         "--test"])
+        with tempfile.TemporaryDirectory() as tmp:
+            output = os.path.join(tmp, "out.bin")
+            with redirect_stdout(out):
+                code = main(["examples/spec_tests.csv", output,
+                             "--test"])
         self.assertEqual(code, 0)
         self.assertIn("A=0, B=532", out.getvalue())
         self.assertIn("A=7, B=343", out.getvalue())

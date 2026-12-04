@@ -52,3 +52,19 @@ def max_operand(op):
     if op == "load":
         return MAX_CONST
     return MAX_ADDRESS
+
+
+def encode(instr):
+    """Перевести команду из промежуточного представления в 3 байта.
+
+    Поле A упаковывается в биты 0-2, поле B — в биты 3-23,
+    байты записываются в порядке little-endian.
+    """
+    operand = instr.b if instr.b is not None else 0
+    value = instr.a | (operand << OPCODE_BITS)
+    return value.to_bytes(COMMAND_SIZE, "little")
+
+
+def format_bytes(data):
+    """Строка байтов вида «0xA0, 0x10, 0x00» из спецификации."""
+    return ", ".join(f"0x{byte:02X}" for byte in data)
