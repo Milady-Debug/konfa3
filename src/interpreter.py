@@ -48,6 +48,8 @@ class Machine:
             self.acc = self.cell(self.acc)
         elif instr.op == "store":
             self.memory[instr.b] = self.acc
+        elif instr.op == "le":
+            self.acc = int(self.acc <= self.cell(instr.b))
         else:
             raise UvmError(f"команда «{instr.op}» не реализована")
 
