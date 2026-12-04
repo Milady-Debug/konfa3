@@ -1,0 +1,34 @@
+# Тестовая задача: поэлементное "<=" вектора длины 5 и числа 144.
+# Пример 3: вектор (500, 400, 300, 200, 100) -> (0, 0, 0, 0, 1)
+load,144
+store,100
+load,500
+store,200
+load,400
+store,201
+load,300
+store,202
+load,200
+store,203
+load,100
+store,204
+load,200
+read
+le,100
+store,200
+load,201
+read
+le,100
+store,201
+load,202
+read
+le,100
+store,202
+load,203
+read
+le,100
+store,203
+load,204
+read
+le,100
+store,204
