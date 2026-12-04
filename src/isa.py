@@ -68,3 +68,21 @@ def encode(instr):
 def format_bytes(data):
     """Строка байтов вида «0xA0, 0x10, 0x00» из спецификации."""
     return ", ".join(f"0x{byte:02X}" for byte in data)
+
+
+def decode(data):
+    """Перевести 3 байта машинного кода в промежуточное
+    представление (обратная к encode операция)."""
+    if len(data) != COMMAND_SIZE:
+        raise UvmError(
+            f"ожидалось {COMMAND_SIZE} байта, получено {len(data)}"
+        )
+    value = int.from_bytes(data, "little")
+    a = value & OPCODE_MASK
+    if a not in OPCODES:
+        raise UvmError(f"неизвестный код операции {a}")
+    op = OPCODES[a]
+    if op not in OPS_WITH_OPERAND:
+        return Instruction(op=op, a=a)
+    operand = (value >> OPCODE_BITS) & max_operand(op)
+    return Instruction(op=op, a=a, b=operand)
